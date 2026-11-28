@@ -138,7 +138,7 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
       <dt>ส่วนต่างจากค่าที่ระบุ</dt><dd id="r_diff">–</dd>
       <dt>เกิน/ขาด คิดเป็น (%)</dt><dd id="r_pct">–</dd>
     </dl>
-    <div class="hint">w/L = (น้ำหนักที่ชั่งได้ − 40.1) × 2 ÷ 1000 &nbsp;·&nbsp; SC: สุทธิ ÷ w/L &nbsp;·&nbsp; EC: สุทธิ ÷ Density &nbsp;·&nbsp; WG/WP: ใช้น้ำหนักสุทธิ (kg)</div>
+    <div class="hint">w/L = (น้ำหนักที่ชั่งได้ − 401) × 2 ÷ 1000 &nbsp;·&nbsp; SC: สุทธิ ÷ w/L &nbsp;·&nbsp; EC: สุทธิ ÷ Density &nbsp;·&nbsp; WG/WP: ใช้น้ำหนักสุทธิ (kg)</div>
   </section>
   <div class="msg" id="msg"></div>
 </main>
@@ -153,7 +153,7 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
 
 <script>
 (function(){
-  var K='sampling-v1', MAX=20, WL_CONST=40.1;
+  var K='sampling-v1', MAX=20, WL_CONST=401;
   var S={type:'EC',tmode:'eq',tareAll:'10.8',other:'',wl:'999',den:'1.612',target:'1600',
     gross:['333.2','333.2','333.2','333.2','333.2','333.2','333.2','340.21'],tares:[],example:true};
   try{var sv=localStorage.getItem(K); if(sv){var o=JSON.parse(sv); if(o&&o.gross) S=o;}}catch(e){}
