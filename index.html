@@ -252,7 +252,7 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
   document.querySelectorAll('#tmode button').forEach(function(b){b.onclick=function(){S.tmode=b.dataset.v;S.example=false;drumsDom();sync();update()}});
   $('add').onclick=function(){if(S.gross.length<MAX){S.gross.push('');S.tares.push('');S.example=false;drumsDom();update();var ins=$('drums').querySelectorAll('input');ins[ins.length-(S.tmode==='ne'?2:1)].focus()}};
   $('rem').onclick=function(){if(S.gross.length>1){S.gross.pop();S.tares.pop();S.example=false;drumsDom();update()}};
-  function doClear(){S={type:S.type,tmode:'eq',tareAll:'',other:'',wl:'',den:'1.612',target:'',gross:['','','','',''],tares:[],example:false};drumsDom();sync();update();window.scrollTo(0,0)}
+  function doClear(){S={type:S.type,tmode:'eq',tareAll:'',other:'',wl:'',den:'',target:'',gross:['','','','',''],tares:[],example:false};drumsDom();sync();update();window.scrollTo(0,0)}
   var ct=null,ca=$('clear');
   ca.onclick=function(){
     if(ct){clearTimeout(ct);ct=null;ca.textContent='ล้างค่าทั้งหมด';doClear();return}
