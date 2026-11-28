@@ -66,6 +66,9 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
 .res .d small{display:block;font:400 12px var(--font);opacity:.85}
 .copy{max-width:520px;margin:8px auto 0;display:flex;gap:8px}
 .btn.danger{flex:none;min-height:52px;color:var(--bad);border-color:var(--bad);font-weight:700}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;border-radius:10px}
+.toprow.ex{background:var(--warn-soft);padding:10px 12px}
+.toprow button{margin-left:auto}
 .msg{font-size:12px;color:var(--muted);text-align:center;min-height:18px}
 </style>
 
@@ -74,7 +77,7 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
     <h1>เครื่องคำนวณสุ่มตัวอย่างถัง</h1>
     <p class="sub">กรอกน้ำหนัก ระบบคำนวณปริมาตรสุทธิและเทียบกับค่าที่ระบุ</p>
   </div>
-  <div class="note" id="exnote"><span>ตอนนี้เป็นตัวเลขตัวอย่าง</span><button class="btn" style="flex:none;padding:0 14px;min-height:36px" id="clear">ล้างข้อมูล</button></div>
+  <div class="toprow" id="exnote"><span id="exmsg">ตอนนี้เป็นตัวเลขตัวอย่าง</span><button type="button" class="btn" style="flex:none;padding:0 14px;min-height:40px" id="clear">ล้างค่าทั้งหมด</button></div>
 
   <section>
     <h2>ประเภทสาร</h2>
@@ -132,10 +135,11 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
       <dt class="tot">น้ำหนักสุทธิ (kg)</dt><dd class="tot" id="r_net">–</dd>
       <dt>w/L (g/cm³)</dt><dd id="r_wl">–</dd>
       <dt class="tot" id="r_vlabel">ปริมาตรสุทธิ</dt><dd class="tot" id="r_vol">–</dd>
+      <dt>ส่วนต่างจากค่าที่ระบุ</dt><dd id="r_diff">–</dd>
+      <dt>เกิน/ขาด คิดเป็น (%)</dt><dd id="r_pct">–</dd>
     </dl>
     <div class="hint">w/L = (น้ำหนักที่ชั่งได้ − 40.1) × 2 ÷ 1000 &nbsp;·&nbsp; SC: สุทธิ ÷ w/L &nbsp;·&nbsp; EC: สุทธิ ÷ Density &nbsp;·&nbsp; WG/WP: ใช้น้ำหนักสุทธิ (kg)</div>
   </section>
-  <button type="button" class="btn danger" id="clearAll">ล้างค่าทั้งหมด</button>
   <div class="msg" id="msg"></div>
 </main>
 
@@ -182,7 +186,6 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
     $('wlWrap').hidden=S.type!=='SC';
     $('denWrap').hidden=S.type!=='EC';
     $('tu').textContent=(S.type==='SC'||S.type==='EC')?'L':'kg';
-    $('exnote').hidden=!S.example;
     ['tareAll','other','wl','den','target'].forEach(function(k){if(document.activeElement!==$(k))$(k).value=S[k]});
   }
   function calc(){
@@ -204,6 +207,7 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
   }
   function update(){
     var c=calc();
+    $('exmsg').hidden=!S.example;$('exnote').classList.toggle('ex',S.example);
     $('cnt').textContent='กรอกแล้ว '+c.n+' / '+S.gross.length+' ถัง (สูงสุด '+MAX+')';
     $('r_gross').textContent=c.n?fmt(c.gross,2)+' kg':'–';
     $('r_tare').textContent=c.ready?fmt(c.tare,2)+' kg':'–';
@@ -214,6 +218,7 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
     $('r_vol').textContent=c.vol!==null?fmt(c.vol,2):'–';
     var res=$('res'),st=$('st'),df=$('diff'),ds=$('diffsub');
     res.className='res';
+    $('r_diff').textContent='–';$('r_pct').textContent='–';
     if(c.vol===null||c.target===null){
       st.textContent='–'; df.textContent=c.vol===null?'กรอกข้อมูลให้ครบ':'ใส่ค่าที่ระบุหน้างาน'; ds.textContent=c.vol!==null?'ปริมาตรสุทธิ '+fmt(c.vol,2)+' '+c.unit:'';
       c.status=null;
@@ -223,7 +228,11 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
       if(diff>0){res.className='res ok';st.textContent='เกิน';c.status='เกิน'}
       else if(diff<0){res.className='res bad';st.textContent='ขาด';c.status='ขาด'}
       else{res.className='res ok';st.textContent='พอดี';c.status='พอดี'}
-      df.textContent=(diff>0?'+':'')+fmt(diff,2)+' '+c.unit;
+      var pct=c.target?Math.round(diff/c.target*10000)/100:null;c.pct=pct;
+      var sg=function(v){return (v>0?'+':'')+fmt(v,2)};
+      df.textContent=sg(diff)+' '+c.unit+(pct!==null?' ('+sg(pct)+'%)':'');
+      $('r_diff').textContent=sg(diff)+' '+c.unit;
+      $('r_pct').textContent=pct!==null?sg(pct)+' %':'–';
       ds.textContent='สุทธิ '+fmt(c.vol,2)+' / ระบุ '+fmt(c.target,2);
     }
     update.last=c; save(); hints();
@@ -237,15 +246,14 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
     if(i>-1&&i<l.length-1){l[i+1].focus();try{l[i+1].select()}catch(e){}}
     else ev.target.blur();
   });
-  function bind(id){$(id).oninput=function(){S[id]=$(id).value;S.example=false;update();$('exnote').hidden=true}}
+  function bind(id){$(id).oninput=function(){S[id]=$(id).value;S.example=false;update()}}
   ['tareAll','other','wl','den','target'].forEach(bind);
   document.querySelectorAll('#type button').forEach(function(b){b.onclick=function(){S.type=b.dataset.v;S.example=false;sync();update()}});
   document.querySelectorAll('#tmode button').forEach(function(b){b.onclick=function(){S.tmode=b.dataset.v;S.example=false;drumsDom();sync();update()}});
   $('add').onclick=function(){if(S.gross.length<MAX){S.gross.push('');S.tares.push('');S.example=false;drumsDom();update();var ins=$('drums').querySelectorAll('input');ins[ins.length-(S.tmode==='ne'?2:1)].focus()}};
   $('rem').onclick=function(){if(S.gross.length>1){S.gross.pop();S.tares.pop();S.example=false;drumsDom();update()}};
   function doClear(){S={type:S.type,tmode:'eq',tareAll:'',other:'',wl:'',den:'1.612',target:'',gross:['','','','',''],tares:[],example:false};drumsDom();sync();update();window.scrollTo(0,0)}
-  $('clear').onclick=doClear;
-  var ct=null,ca=$('clearAll');
+  var ct=null,ca=$('clear');
   ca.onclick=function(){
     if(ct){clearTimeout(ct);ct=null;ca.textContent='ล้างค่าทั้งหมด';doClear();return}
     ca.textContent='แตะอีกครั้งเพื่อยืนยันการล้าง';
@@ -255,7 +263,7 @@ input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:
     var c=update.last,m=$('msg');
     var t=['ผลสุ่มตัวอย่าง ('+S.type+')','จำนวนถัง: '+c.n,'น้ำหนักสุทธิ: '+(c.ready?fmt(c.net,2):'–')+' kg',
       'ปริมาตรสุทธิ: '+(c.vol!==null?fmt(c.vol,2):'–')+' '+c.unit,'ค่าที่ระบุ: '+(c.target!==null?fmt(c.target,2):'–'),
-      'ผล: '+(c.status?c.status+' '+(c.diff>0?'+':'')+fmt(c.diff,2)+' '+c.unit:'–')].join('\n');
+      'ผล: '+(c.status?c.status+' '+(c.diff>0?'+':'')+fmt(c.diff,2)+' '+c.unit+(c.pct!=null?' ('+(c.pct>0?'+':'')+fmt(c.pct,2)+'%)':''):'–')].join('\n');
     function fb(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);m.textContent=ok?'คัดลอกแล้ว':'คัดลอกไม่ได้ ลองกดค้างที่ผลลัพธ์';}
     try{navigator.clipboard.writeText(t).then(function(){m.textContent='คัดลอกแล้ว'},fb)}catch(e){fb()}
     setTimeout(function(){m.textContent=''},2500);
